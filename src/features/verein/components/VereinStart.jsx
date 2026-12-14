@@ -9,6 +9,7 @@ import { getActiveSeason, seasonOrNullFilter } from "../../../lib/seasonScope";
 import { clubSessionApi, notifyClubSessionFailure } from "../../../lib/vereinSessionLock";
 import { endClubSession } from "../../../lib/clubSessionCore";
 
+import { classifyDsbAgeGroup } from "../../../lib/dsbAgeGroups.mjs";
 import TeilnehmerPanel from "../../../shared/ui/dashboard/TeilnehmerPanel";
 import MediaPanel from "../../../shared/ui/dashboard/MediaPanel";
 import WkTimeWindowsModal from "../../../shared/ui/WkTimeWindowsModal";
@@ -334,7 +335,7 @@ export default function VereinStart() {
           seasonOrNullFilter(
             supabase
               .from("verein_teilnehmer")
-              .select("id, vorname, name, altersklasse")
+              .select(activeSeason >= 2027 ? "id, vorname, name, altersklasse, geburtsjahr, geschlecht" : "id, vorname, name, altersklasse")
               .eq("verein_id", vereinId),
             activeSeason,
           ),
@@ -386,12 +387,20 @@ export default function VereinStart() {
     await fetchTeilnehmerMitErgebnisStatus({ ...gespeicherterVerein, ...(verein || {}) });
   };
 
+  const season = getActiveSeason();
+  const automatic = season >= 2027;
+  const classification = classifyDsbAgeGroup(season, form.geburtsjahr, form.geschlecht);
+  const classificationPayload = () => automatic ? {
+    geburtsjahr: Number(form.geburtsjahr), geschlecht: form.geschlecht,
+    altersklasse: classification.leagueClass,
+  } : { altersklasse: form.altersklasse };
+  const missingDetails = automatic ? teilnehmer.filter(t => !classifyDsbAgeGroup(season, t.geburtsjahr, t.geschlecht)) : [];
   const onAdd = async () => {
     if (!verein) return;
 
     const vorname = form.vorname.trim();
     const name = form.name.trim();
-    const altersklasse = form.altersklasse?.trim();
+    const altersklasse = automatic ? classification?.leagueClass : form.altersklasse?.trim();
 
     if (!vorname || !name || !altersklasse) return;
     setSessionNotice("");
@@ -399,7 +408,8 @@ export default function VereinStart() {
     const { error } = await supabase.from("verein_teilnehmer").insert({
       vorname,
       name,
-      altersklasse,
+      ...classificationPayload(),
+      ...(automatic ? { saison: String(season) } : {}),
       verein_id: verein.id,
     });
 
@@ -420,11 +430,13 @@ export default function VereinStart() {
       vorname: t.vorname ?? "",
       name: t.name ?? "",
       altersklasse: t.altersklasse ?? "",
+      geburtsjahr: String(t.geburtsjahr ?? ""),
+      geschlecht: t.geschlecht ?? "",
     });
   };
 
   const onUpdate = async () => {
-    if (!verein || !bearbeiteId) return;
+    if (!verein || !bearbeiteId || (automatic && !classification)) return;
     setSessionNotice("");
 
     const { error } = await supabase
@@ -432,7 +444,7 @@ export default function VereinStart() {
       .update({
         vorname: form.vorname.trim(),
         name: form.name.trim(),
-        altersklasse: form.altersklasse,
+        ...classificationPayload(),
       })
       .eq("id", bearbeiteId)
       .select("id")
@@ -615,14 +627,25 @@ export default function VereinStart() {
               onDelete={onDelete}
               gesperrtFn={gesperrtFn}
               altersklassen={ALTERS_KLASSEN}
+              automatic={automatic}
+              classification={classification}
+              season={season}
               loading={loading}
             />
           )}
 
+          {activeTab === "ergebnisse" && missingDetails.length > 0 && (
+            <div role="status" className="card border border-amber-200 bg-amber-50 p-4">
+              <p>Bitte Geburtsjahr und Geschlecht ergänzen. Danach ist die Ergebniseingabe für diese Schützen möglich.</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {missingDetails.map(t => <button key={t.id} type="button" className="btn btn-secondary" onClick={() => { onEdit(t); requestTabChange("teilnehmer"); }}>{t.vorname} {t.name}: Angaben ergänzen</button>)}
+              </div>
+            </div>
+          )}
           {activeTab === "ergebnisse" && (
             <VereinErgebnisseEintragen
               verein={verein}
-              teilnehmer={teilnehmer}
+              teilnehmer={teilnehmer.filter(t => !missingDetails.includes(t))}
               refreshTeilnehmer={refresh}
               onDirtyChange={handleDirtyChange}
               onRegisterUnsavedActions={registerUnsavedActions}
