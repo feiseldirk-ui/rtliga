@@ -195,6 +195,15 @@ export default function TeilnehmerPanel({
               </AppSelect>
             </div>}
 
+            {automatic && (
+              <p className="rounded-2xl border border-indigo-100 bg-indigo-50 p-3 text-sm text-indigo-900">
+                Die Altersklasse wird aus deinen Angaben berechnet. Die Wertungsklassen können sich während der Saison ändern:
+                Sobald sieben verschiedene Schützen einer Junioren- oder Altersgruppe ein Ergebnis eingereicht haben,
+                wird eine eigene Wertung eröffnet. Bereits eingereichte Ergebnisse zählen dort mit.
+                Für eine getrennte männliche und weibliche Wertung sind jeweils sieben nötig.
+                Schüler werden bereits ab einer Person separat gewertet.
+              </p>
+            )}
             <div className="flex gap-2 xl:pb-[1px]">
               <button type="submit" disabled={automatic && !classification} className="btn btn-primary min-w-[170px]">
                 {bearbeiteId ? "Speichern" : "Hinzufügen"}
