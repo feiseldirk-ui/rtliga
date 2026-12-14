@@ -68,10 +68,10 @@ export default function FinaleTab() {
     </AppSelect></label><button className="btn btn-secondary" disabled={loading} onClick={load}>{loading?"Lädt …":"Rangliste neu laden"}</button></div>
     {category && !state.roster && <>
       <div className="table-wrap"><table className="table"><thead><tr>{["Reihenfolge","Name","Verein","Liga gesamt","Start"].map(s=><th key={s}>{s}</th>)}</tr></thead><tbody>
-      {considered.map(r=><tr key={r.id}><td>{r.seed}</td><td>{r.vorname} {r.nachname}</td><td>{r.verein}</td><td>{r.gesamt}</td><td><AppSelect className="input" aria-label={"Start: "+r.vorname+" "+r.nachname} value={state.presence[r.id]||""} onChange={e=>save({...state,presence:{...state.presence,[r.id]:e.target.value}})}><option value="">Offen</option><option value="yes">Ja</option><option value="no">Nein</option></AppSelect></td></tr>)}
+      {considered.map(r=><tr key={r.id}><td>{r.seed}</td><td>{r.vorname} {r.nachname}</td><td>{r.verein}</td><td>{r.gesamt}</td><td><AppSelect className="input" aria-label={"Start: "+r.vorname+" "+r.nachname} value={state.presence[r.id]||""} onChange={e=>save({...state,boundaryConfirmed:false,presence:{...state.presence,[r.id]:e.target.value}})}><option value="">Offen</option><option value="yes">Ja</option><option value="no">Nein</option></AppSelect></td></tr>)}
       </tbody></table></div>
-      {equalBoundary && <p className="rounded-2xl bg-amber-50 p-4">Ringgleichheit an der Qualifikations- oder Nachrückgrenze. Bitte die Startberechtigung klären; die Reihenfolge der Namen entscheidet nicht.</p>}
-      <button className="btn btn-primary" disabled={loading || !present.length || considered.some(r=>!state.presence[r.id])} onClick={()=>save({...state,roster:present})}>Startliste bestätigen ({present.length} von 7)</button>
+      {equalBoundary && <p className="rounded-2xl bg-amber-50 p-4">Ringgleichheit an der Qualifikations- oder Nachrückgrenze. Die Reihenfolge der Namen entscheidet nicht. <label className="block mt-2"><input type="checkbox" checked={Boolean(state.boundaryConfirmed)} onChange={e=>save({...state,boundaryConfirmed:e.target.checked})} /> Startberechtigung der Ringgleichen geprüft und Auswahl bestätigt</label></p>}
+      <button className="btn btn-primary" disabled={loading || !present.length || considered.some(r=>!state.presence[r.id]) || (equalBoundary && !state.boundaryConfirmed)} onClick={()=>save({...state,roster:present})}>Startliste bestätigen ({present.length} von 7)</button>
     </>}
     {state.roster && <p className="font-semibold">{roster.length} Starter: {roster.map(r=>nameof(r.id)).join(", ")}</p>}
     {state.rounds.map(({rows},i)=><section className="card p-4" key={i}><h3 className="font-bold">{i+1}. Durchgang: {program[i]}</h3>
