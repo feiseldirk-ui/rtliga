@@ -59,6 +59,9 @@ export default function TeilnehmerPanel({
   onDelete,
   gesperrtFn,
   altersklassen = [],
+  automatic = false,
+  classification = null,
+  season,
   loading = false,
 }) {
   const [nameSort, setNameSort] = useState("none");
@@ -159,7 +162,17 @@ export default function TeilnehmerPanel({
               />
             </div>
 
-            <div>
+            {automatic ? <div className="space-y-2">
+              <label className="block text-sm font-semibold">Geburtsjahr
+                <input className="input w-full" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} required value={form.geburtsjahr ?? ""} onChange={e => setForm(prev => ({ ...prev, geburtsjahr: e.target.value }))} />
+              </label>
+              <label className="block text-sm font-semibold">Geschlecht
+                <AppSelect className="input w-full" value={form.geschlecht ?? ""} onChange={e => setForm(prev => ({ ...prev, geschlecht: e.target.value }))}>
+                  <option value="">Bitte auswählen</option><option value="m">Männlich</option><option value="w">Weiblich</option>
+                </AppSelect>
+              </label>
+              <p aria-live="polite">Altersklasse {season}: {classification?.leagueClass ?? "Bitte gültige Angaben ergänzen"}</p>
+            </div> : <div>
               <label className="mb-2 block text-sm font-semibold text-zinc-700">Altersklasse</label>
               <AppSelect
                 value={form.altersklasse}
@@ -180,10 +193,10 @@ export default function TeilnehmerPanel({
                   </option>
                 ))}
               </AppSelect>
-            </div>
+            </div>}
 
             <div className="flex gap-2 xl:pb-[1px]">
-              <button type="submit" className="btn btn-primary min-w-[170px]">
+              <button type="submit" disabled={automatic && !classification} className="btn btn-primary min-w-[170px]">
                 {bearbeiteId ? "Speichern" : "Hinzufügen"}
               </button>
 
