@@ -1,4 +1,5 @@
-// Deutsche Online-Liga 2025, Abschnitt "Modus", als Vorlage für 2027.
+// Deutsche Online-Liga 2025, Abschnitt "Modus", mit angepasster Mindestzahl für 2027.
+export const MIN_LEAGUE_ENTRANTS = 7;
 export function resolveLeagueStandings(season, firstResultEntrants) {
   if (!Number.isInteger(season) || season < 2027 || season > 9999) {
     throw new RangeError("Diese Wertungsregel gilt erst ab Saison 2027.");
@@ -23,14 +24,14 @@ export function resolveLeagueStandings(season, firstResultEntrants) {
     counts.Offen[sex]++;
     if (group === "Junioren" || group === "Altersklasse") counts[group][sex]++;
   }
-  const split = group => counts[group].m >= 10 && counts[group].w >= 10;
+  const split = group => counts[group].m >= MIN_LEAGUE_ENTRANTS && counts[group].w >= MIN_LEAGUE_ENTRANTS;
   return Array.from(unique, ([id, { group, sex }]) => {
     if (group === "Schüler") return { id, standings: ["Schüler"] };
     const standings = ["Offene Klasse"];
     if (split("Offen")) standings.push(sex === "w" ? "Damen" : "Herren");
     if (group === "Junioren" || group === "Altersklasse") {
       const { m, w } = counts[group];
-      if (m + w >= 10) standings.push(split(group)
+      if (m + w >= MIN_LEAGUE_ENTRANTS) standings.push(split(group)
         ? group === "Junioren" ? (sex === "w" ? "Juniorinnen" : "Junioren")
           : (sex === "w" ? "Damen-Altersklasse" : "Herren-Altersklasse")
         : group);
