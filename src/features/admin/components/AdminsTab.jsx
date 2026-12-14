@@ -4,6 +4,7 @@ import { logError } from "../../../lib/logger";
 import AdminSessionGate from "../../auth/components/AdminSessionGate";
 import { subscribeToTables } from "../../../lib/realtime";
 import ZeitfensterTab from "./ZeitfensterTab";
+import FinaleTab from "./FinaleTab";
 import ErgebnisseTab from "./ErgebnisseTab";
 import VereineTab from "./VereineTab";
 import SaisonPdfTab from "./SaisonPdfTab";
@@ -47,6 +48,7 @@ function AdminDashboard({ adminEmail, logout }) {
       { key: "zeitfenster", label: "Zeitfenster", title: "Wettkampffenster verwalten", description: "Start- und Endzeiten für alle 9 Wettkämpfe zentral steuern." },
       { key: "protokoll", label: "Rundenprotokoll", title: "Rundenergebnisse & PDF-Protokolle", description: "Rundenweise Ergebnisse nach Vorlage anzeigen und als PDF exportieren." },
       { key: "ergebnisse", label: "Gesamtergebnisse", title: "Ligaauswertung", description: "Gesamtergebnisse je Altersklasse prüfen und exportieren." },
+      { key: "finale", label: "Finale", title: "Ligafinale", description: "Startliste, Ausscheidung und Medaillenmatches verwalten." },
       { key: "korrekturen", label: "Korrekturen", title: "Ergebnisse, Namen und Klassen korrigieren", description: "Begründete Admin-Korrekturen mit dokumentierten alten und neuen Werten." },
       { key: "aenderungen", label: "Änderungsprotokoll", title: "Protokoll aller Admin-Korrekturen", description: "Korrekturen prüfen, durchsuchen und als eigenes PDF exportieren." },
       { key: "pdf", label: "PDF-Editor", title: "PDF-Vorlagen und Vorschau", description: "Logos, Titel, Qualifikationslinie und freie Textfelder direkt in der Vorschau anpassen." },
@@ -178,6 +180,7 @@ function AdminDashboard({ adminEmail, logout }) {
           {activeTab === "zeitfenster" ? <ZeitfensterTab onRefreshStats={ladeDashboardStats} /> : null}
           {activeTab === "protokoll" ? <RundenprotokollTab /> : null}
           {activeTab === "ergebnisse" ? <ErgebnisseTab /> : null}
+          {activeTab === "finale" ? <FinaleTab /> : null}
           {activeTab === "korrekturen" ? <KorrekturenTab /> : null}
           {activeTab === "aenderungen" ? <AenderungsprotokollTab /> : null}
           {activeTab === "pdf" ? <SaisonPdfTab /> : null}
